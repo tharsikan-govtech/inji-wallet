@@ -1,7 +1,7 @@
 import NetInfo from '@react-native-community/netinfo';
 import {NativeModules} from 'react-native';
 import Cloud from '../../shared/CloudBackupAndRestoreUtils';
-import {CACHED_API} from '../../shared/api';
+import getAllConfigurations, {CACHED_API} from '../../shared/api';
 import {
   fetchKeyPair,
   generateKeyPair,
@@ -26,6 +26,29 @@ import {
 } from '../../shared/constants';
 import {createCacheObject} from '../../shared/Utils';
 import {VerificationResult} from '../../shared/vcjs/verifyCredential';
+
+// Credential configurations left out of the "+" list (Mimoto property
+// mosip.inji.hiddenCredentialConfigurations, comma-separated ids), such as
+// ones only offered through credential offers. Offers still use them.
+async function getHiddenCredentialConfigurations(): Promise<Set<string>> {
+  try {
+    // Fresh rather than cached, so a change applies on the next open (cache is used offline).
+    const config = await getAllConfigurations(undefined, false);
+    const value = config?.['hiddenCredentialConfigurations'];
+    if (typeof value !== 'string') {
+      return new Set();
+    }
+    return new Set(
+      value
+        .split(',')
+        .map(id => id.trim())
+        .filter(Boolean),
+    );
+  } catch (error) {
+    console.warn('Could not read hidden credential configurations', error);
+    return new Set();
+  }
+}
 
 export const IssuersService = () => {
   return {
@@ -69,9 +92,13 @@ export const IssuersService = () => {
       const keys = Object.keys(
         selectedIssuer.credential_configurations_supported,
       );
+      const hidden = await getHiddenCredentialConfigurations();
 
       for (const key of keys) {
-        if (selectedIssuer.credential_configurations_supported[key]) {
+        if (
+          selectedIssuer.credential_configurations_supported[key] &&
+          !hidden.has(key)
+        ) {
           credentialTypes.push({
             id: key,
             ...selectedIssuer.credential_configurations_supported[key],

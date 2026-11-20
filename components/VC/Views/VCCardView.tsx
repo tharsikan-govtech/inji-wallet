@@ -19,6 +19,13 @@ import {Copilot} from '../../ui/Copilot';
 import {VCProcessor} from '../common/VCProcessor';
 import {CheckboxSelectionType} from '../../ui/checkbox/Checkbox';
 
+// The issuer metadata the card is drawn with. When the issuer no longer lists the
+// card's configuration, the card is shown with the default fields (as when the
+// metadata cannot be fetched) instead of staying a loading card.
+export function cardWellknown(response: any): any {
+  return response?.matchingCredentialIssuerMetadata ?? {fallback: 'true'};
+}
+
 export const VCCardView: React.FC<VCItemProps> = ({
   vcMetadata,
   selectable,
@@ -100,9 +107,7 @@ export const VCCardView: React.FC<VCItemProps> = ({
         vcMetadata.issuerHost,
       )
         .then(response => {
-          if (response && response.matchingCredentialIssuerMetadata) {
-            setWellknown(response.matchingCredentialIssuerMetadata);
-          }
+          setWellknown(cardWellknown(response));
           controller.STORE_INCOMING_VC_WELLKNOWN_CONFIG(
             verifiableCredentialData?.vcMetadata.issuerHost,
             response.wellknownResponse,

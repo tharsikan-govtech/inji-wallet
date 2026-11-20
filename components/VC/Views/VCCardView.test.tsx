@@ -65,7 +65,7 @@ jest.mock('../common/VCProcessor', () => ({
 }));
 jest.mock('../../../shared/VCMetadata', () => ({VCMetadata: jest.fn()}));
 
-import {VCCardView} from './VCCardView';
+import {VCCardView, cardWellknown} from './VCCardView';
 import {isVCLoaded} from '../common/VCUtils';
 
 describe('VCCardView', () => {
@@ -84,6 +84,22 @@ describe('VCCardView', () => {
     isInitialLaunch: false,
     isTopCard: false,
   } as any;
+
+  it('cardWellknown uses the matching configuration', () => {
+    const metadata = {display: [{name: 'Test'}]};
+    expect(cardWellknown({matchingCredentialIssuerMetadata: metadata})).toBe(
+      metadata,
+    );
+  });
+
+  it('cardWellknown falls back when the issuer no longer lists the configuration', () => {
+    expect(
+      cardWellknown({matchingCredentialIssuerMetadata: undefined}),
+    ).toEqual({
+      fallback: 'true',
+    });
+    expect(cardWellknown(undefined)).toEqual({fallback: 'true'});
+  });
 
   it('should render skeleton while loading', () => {
     const {toJSON} = render(
