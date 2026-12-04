@@ -97,6 +97,12 @@ export const VCCardView: React.FC<VCItemProps> = ({
       credentialConfigurationId,
       vcMetadata: {format},
     } = verifiableCredentialData;
+    // ERL: wait until the card's data is loaded. Before that the configuration id is undefined, the lookup fails, and if
+    // that failed lookup resolves after the real one its fallback ("Identity Card") overwrote the card's name.
+    if (!credentialConfigurationId && !isVCLoaded(controller.credential)) {
+      return;
+    }
+    let stale = false;
 
     if (vcMetadata.issuerHost) {
       getCredentialIssuersWellKnownConfig(
@@ -107,6 +113,7 @@ export const VCCardView: React.FC<VCItemProps> = ({
         vcMetadata.issuerHost,
       )
         .then(response => {
+          if (stale) return;
           setWellknown(cardWellknown(response));
           controller.STORE_INCOMING_VC_WELLKNOWN_CONFIG(
             verifiableCredentialData?.vcMetadata.issuerHost,
@@ -115,6 +122,7 @@ export const VCCardView: React.FC<VCItemProps> = ({
           setFields(response.fields);
         })
         .catch(error => {
+          if (stale) return;
           setWellknown({fallback: 'true'});
           console.error(
             'Error occurred while fetching wellknown for viewing VC ',
@@ -122,6 +130,9 @@ export const VCCardView: React.FC<VCItemProps> = ({
           );
         });
     }
+    return () => {
+      stale = true;
+    };
   }, [verifiableCredentialData]);
 
   if (!isVCLoaded(controller.credential) || !wellknown || !vc) {
