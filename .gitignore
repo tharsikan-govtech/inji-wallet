@@ -136,3 +136,5 @@ injitest/target/
 
 ## runtime bundles / assets
 android/app/src/main/assets/faceModel.tflite
+## local vc-verifier build (erl issuer trust)
+android/erl-maven/

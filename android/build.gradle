@@ -46,3 +46,8 @@ allprojects { repositories {
     }
 }
 // @generated end expo-camera-import
+
+// vc-verifier build with the issuer-trust (CA) check, installed by erl-ca/wallet/install-aar.sh
+allprojects { repositories {
+    maven { url("${rootDir}/erl-maven") }
+} }

@@ -300,7 +300,8 @@ dependencies {
         exclude group: 'io.inji', module: 'inji-openid4vp-aar'
     }
     implementation("com.google.code.gson:gson:2.10.1")
-    implementation("io.inji:vcverifier-aar:1.10.0-SNAPSHOT") {
+    // 1.10.1-erltrust = vc-verifier 1.10.0-SNAPSHOT + issuer-trust (CA) check, installed into android/erl-maven by erl-ca/wallet/install-aar.sh
+    implementation("io.inji:vcverifier-aar:1.10.1-erltrust") {
         exclude group: 'org.bouncycastle', module: 'bcpkix-jdk15on'
     }
     implementation("org.bouncycastle:bcutil-jdk18on:1.78")

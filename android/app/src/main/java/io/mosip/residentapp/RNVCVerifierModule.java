@@ -22,6 +22,7 @@ public class RNVCVerifierModule extends ReactContextBaseJavaModule {
     private final CredentialsVerifier credentialsVerifier;
     public RNVCVerifierModule(ReactApplicationContext reactContext) {
         super(reactContext);
+        IssuerTrustBootstrap.init(reactContext.getApplicationContext());
         credentialsVerifier = new CredentialsVerifier();
     }
 
