@@ -1029,6 +1029,10 @@
     "reject": "ತಿರಸ್ಕರಿಸಿ",
     "consentToPhotoVerification": "ದೃಢೀಕರಣಕ್ಕಾಗಿ ನನ್ನ ಫೋಟೋ ತೆಗೆಯಲು ನಾನು ಒಪ್ಪಿಗೆ ನೀಡುತ್ತೇನೆ",
     "pleaseSelectAnId": "ವಿನಂತಿಯಂತೆ ಒಂದು ಅಥವಾ ಹೆಚ್ಚಿನ ಕಾರ್ಡ್‌ಗಳನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
+    "pleaseSelectRequested": "The verifier asked for these cards. Select one to share.",
+    "checkingRequest": "Checking which cards the verifier asked for...",
+    "noMatchingCards": "No card matches this request",
+    "noMatchingCardsHint": "The verifier asked for a type of card that isn't in your wallet. Reject the request, or add the card and scan again.",
     "status": {
       "sharing": {
         "title": "ಹಂಚಿಕೆ...",

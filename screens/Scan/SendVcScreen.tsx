@@ -1,4 +1,4 @@
-import React, {useContext, useEffect, useRef} from 'react';
+import React, {useContext, useEffect, useMemo, useRef, useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {Button, Column, Text} from '../../components/ui';
 import {Theme} from '../../components/ui/styleUtils';
@@ -21,14 +21,94 @@ import {
 } from '../../shared/Utils';
 import {FaceVerificationAlertOverlay} from './FaceVerificationAlertOverlay';
 import {LIVENESS_CHECK} from '../../shared/constants';
+import {VCMetadata} from '../../shared/VCMetadata';
+import {
+  filterByIds,
+  matchBleRequest,
+  parseBleDcqlQuery,
+} from '../../shared/openIdBLE/bleRequest';
 
+/**
+ * BLE share: when the verifier's connection QR carries a DCQL query (ERL verifier app), only the cards that match it are listed,
+ * using the same matcher as online VP sharing. Without a query, or where matching isn't available, every card is listed.
+ */
 export const SendVcScreen: React.FC = () => {
   const {t} = useTranslation('SendVcScreen');
-  const {appService} = useContext(GlobalContext);
   const controller = useSendVcScreen();
-  const shareableVcsMetadataOrderedByPinStatus = getVCsOrderedByPinStatus(
-    controller.shareableVcsMetadata,
+  const dcqlQuery = useMemo(
+    () => parseBleDcqlQuery(controller.openId4VpUri),
+    [controller.openId4VpUri],
   );
+  // undefined: still matching; null: no filter
+  const [matchingIds, setMatchingIds] = useState<
+    Set<string> | null | undefined
+  >(dcqlQuery ? undefined : null);
+
+  useEffect(() => {
+    if (!dcqlQuery) {
+      setMatchingIds(null);
+      return;
+    }
+    let live = true;
+    setMatchingIds(undefined);
+    matchBleRequest(dcqlQuery, controller.shareableVcs).then(ids => {
+      if (live) setMatchingIds(ids);
+    });
+    return () => {
+      live = false;
+    };
+  }, [dcqlQuery]);
+
+  if (matchingIds === undefined) {
+    return (
+      <Column fill align="center" crossAlign="center" padding="24">
+        <Text color={Theme.Colors.textValue}>{t('checkingRequest')}</Text>
+      </Column>
+    );
+  }
+
+  const vcsMetadata = filterByIds(controller.shareableVcsMetadata, matchingIds);
+  if (matchingIds != null && vcsMetadata.length === 0) {
+    return (
+      <Column
+        fill
+        align="center"
+        padding="24"
+        backgroundColor={Theme.Colors.lightGreyBackgroundColor}>
+        <Text weight="bold" align="center" color={Theme.Colors.textValue}>
+          {t('noMatchingCards')}
+        </Text>
+        <Text align="center" margin="12 0 24 0" color={Theme.Colors.textLabel}>
+          {t('noMatchingCardsHint')}
+        </Text>
+        <Button
+          type="gradient"
+          title={t('reject')}
+          loading={controller.isCancelling}
+          onPress={controller.CANCEL}
+        />
+      </Column>
+    );
+  }
+
+  return (
+    <SendVcList
+      controller={controller}
+      vcsMetadata={vcsMetadata}
+      filtered={matchingIds != null}
+    />
+  );
+};
+
+const SendVcList: React.FC<{
+  controller: ReturnType<typeof useSendVcScreen>;
+  vcsMetadata: VCMetadata[];
+  filtered: boolean;
+}> = ({controller, vcsMetadata, filtered}) => {
+  const {t} = useTranslation('SendVcScreen');
+  const {appService} = useContext(GlobalContext);
+  const shareableVcsMetadataOrderedByPinStatus =
+    getVCsOrderedByPinStatus(vcsMetadata);
   let service;
   if (shareableVcsMetadataOrderedByPinStatus?.length > 0) {
     const vcMetadata = shareableVcsMetadataOrderedByPinStatus[0];
@@ -78,7 +158,7 @@ export const SendVcScreen: React.FC = () => {
             weight="bold"
             color={Theme.Colors.textValue}
             style={{position: 'relative'}}>
-            {t('pleaseSelectAnId')}
+            {filtered ? t('pleaseSelectRequested') : t('pleaseSelectAnId')}
           </Text>
         </Column>
         <Column scroll>

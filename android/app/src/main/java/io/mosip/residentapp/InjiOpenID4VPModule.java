@@ -112,6 +112,27 @@ public class InjiOpenID4VPModule extends ReactContextBaseJavaModule {
       }
     }
 
+  /**
+   * Matches the wallet's credentials against an explicit DCQL query. Used by the BLE (Tuvali) share, where the verifier puts its
+   * query in the connection QR. Unlike getMatchingCredentials it never falls back to the query of a cached online VP request,
+   * and needs no initSdk.
+   */
+  @ReactMethod
+    public void getMatchingCredentialsForQuery(ReadableMap dcqlQueryMap, ReadableArray availableWalletCredentials,
+                                               Promise promise) {
+      try {
+        List<Credential> credentials = OpenId4VPUtils.parseCredentials(availableWalletCredentials);
+        DCQLQuery dcqlQuery = OpenId4VPUtils.parseDcqlQuery(dcqlQueryMap);
+        if (dcqlQuery == null) {
+          throw new IllegalArgumentException("dcqlQuery must not be null");
+        }
+        MatchingCredentialsResult result = new DCQLHelper().getMatchingCredentials(credentials, dcqlQuery);
+        promise.resolve(gsonCamelCase.toJson(result));
+      } catch (Exception e) {
+        promise.reject("BLE_DCQL_MATCH_FAILED", e.getMessage(), e);
+      }
+    }
+
   @ReactMethod
     public void getMatchingCredentials(ReadableMap vpRequest, ReadableArray availableWalletCredentials,
                                        Promise promise) {

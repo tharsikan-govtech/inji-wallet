@@ -1,7 +1,10 @@
 import {StateFrom} from 'xstate';
 import {scanMachine} from './scanMachine';
 import {VCMetadata} from '../../../shared/VCMetadata';
-import {getMosipLogo, getFaceAttribute} from '../../../components/VC/common/VCUtils';
+import {
+  getMosipLogo,
+  getFaceAttribute,
+} from '../../../components/VC/common/VCUtils';
 
 type State = StateFrom<typeof scanMachine>;
 
@@ -11,6 +14,11 @@ export function selectFlowType(state: State) {
 
 export function selectOpenID4VPFlowType(state: State) {
   return state.context.openID4VPFlowType;
+}
+
+/** The BLE connection link scanned from the verifier (OPENID4VP://connect:?...), with its optional dcql_query. */
+export function selectOpenId4VpUri(state: State) {
+  return state.context.openId4VpUri;
 }
 
 export function selectReceiverInfo(state: State) {
@@ -31,8 +39,10 @@ export function selectCredential(state: State) {
 export function selectVerifiableCredentialData(state: State) {
   const vcMetadata = new VCMetadata(state.context.selectedVc?.vcMetadata);
   const faceField =
-    getFaceAttribute(state.context.selectedVc,state.context.selectedVc?.format) ??
-      state.context.selectedVc?.credential?.biometrics?.face;
+    getFaceAttribute(
+      state.context.selectedVc,
+      state.context.selectedVc?.format,
+    ) ?? state.context.selectedVc?.credential?.biometrics?.face;
   return [
     {
       vcMetadata: vcMetadata,
@@ -40,7 +50,7 @@ export function selectVerifiableCredentialData(state: State) {
       issuerLogo:
         state.context.selectedVc?.verifiableCredential?.issuerLogo ||
         getMosipLogo(),
-      face:faceField,
+      face: faceField,
       wellKnown: state.context.selectedVc?.verifiableCredential?.wellKnown,
     },
   ];

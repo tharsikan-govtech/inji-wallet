@@ -1018,6 +1018,10 @@
     "acceptRequestAndVerify": "सेल्फी के साथ शेयर करें",
     "consentToPhotoVerification": "मैं सत्यापन के लिए अपना फोटो लेने की अनुमति देता हूं",
     "pleaseSelectAnId": "अनुरोध के अनुसार एक या अधिक कार्ड चुनें।",
+    "pleaseSelectRequested": "The verifier asked for these cards. Select one to share.",
+    "checkingRequest": "Checking which cards the verifier asked for...",
+    "noMatchingCards": "No card matches this request",
+    "noMatchingCardsHint": "The verifier asked for a type of card that isn't in your wallet. Reject the request, or add the card and scan again.",
     "reject": "अस्वीकार",
     "status": {
       "sharing": {

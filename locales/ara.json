@@ -1029,6 +1029,10 @@
     "reject": "رفض",
     "consentToPhotoVerification": "أوافق على التقاط صورتي للمصادقة",
     "pleaseSelectAnId": "يرجى تحديد بطاقة واحدة أو أكثر حسب المطلوب.",
+    "pleaseSelectRequested": "The verifier asked for these cards. Select one to share.",
+    "checkingRequest": "Checking which cards the verifier asked for...",
+    "noMatchingCards": "No card matches this request",
+    "noMatchingCardsHint": "The verifier asked for a type of card that isn't in your wallet. Reject the request, or add the card and scan again.",
     "status": {
       "sharing": {
         "title": "مشاركة...",

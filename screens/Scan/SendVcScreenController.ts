@@ -1,11 +1,15 @@
 import {useSelector} from '@xstate/react';
 import {useContext, useState} from 'react';
 import {ActorRefFrom} from 'xstate';
-import {selectShareableVcsMetadata} from '../../machines/VerifiableCredential/VCMetaMachine/VCMetaSelectors';
+import {
+  selectShareableVcs,
+  selectShareableVcsMetadata,
+} from '../../machines/VerifiableCredential/VCMetaMachine/VCMetaSelectors';
 import {GlobalContext} from '../../shared/GlobalContext';
 import {
   selectCredential,
   selectIsSelectingVc,
+  selectOpenId4VpUri,
   selectReceiverInfo,
   selectVcName,
   selectVerifiableCredentialData,
@@ -46,6 +50,9 @@ export function useSendVcScreen() {
       vcMetaService,
       selectShareableVcsMetadata,
     ),
+    // full cards and the scanned BLE link: to list only the cards a BLE verifier asked for (dcql_query in the link)
+    shareableVcs: useSelector(vcMetaService, selectShareableVcs),
+    openId4VpUri: useSelector(scanService, selectOpenId4VpUri),
     isSelectingVc: useSelector(scanService, selectIsSelectingVc),
     isVerifyingIdentity: useSelector(scanService, selectIsVerifyingIdentity),
     isInvalidIdentity: useSelector(scanService, selectIsInvalidIdentity),
