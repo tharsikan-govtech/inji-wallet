@@ -165,6 +165,40 @@ describe('IssuersService', () => {
     expect(result[0].id).toBe('mDL');
   });
 
+  it('getCredentialTypes leaves out hidden credential configurations', async () => {
+    const getAllConfigurations = require('../../shared/api').default;
+    getAllConfigurations.mockResolvedValueOnce({
+      hiddenCredentialConfigurations: ' ClaimLinkOnly , Other',
+    });
+    const context = {
+      selectedIssuer: {
+        issuer_id: 'iss1',
+        credential_configurations_supported: {
+          ClaimLinkOnly: {format: 'ldp_vc'},
+          SignIn: {format: 'ldp_vc'},
+        },
+      },
+    };
+    const result = await services.getCredentialTypes(context);
+    expect(result.map((t: any) => t.id)).toEqual(['SignIn']);
+  });
+
+  it('getCredentialTypes lists every type when the configuration cannot be read', async () => {
+    const getAllConfigurations = require('../../shared/api').default;
+    getAllConfigurations.mockRejectedValueOnce(new Error('offline'));
+    const context = {
+      selectedIssuer: {
+        issuer_id: 'iss1',
+        credential_configurations_supported: {
+          ClaimLinkOnly: {format: 'ldp_vc'},
+          SignIn: {format: 'ldp_vc'},
+        },
+      },
+    };
+    const result = await services.getCredentialTypes(context);
+    expect(result).toHaveLength(2);
+  });
+
   it('getCredentialTypes throws if no types', async () => {
     const context = {
       selectedIssuer: {
